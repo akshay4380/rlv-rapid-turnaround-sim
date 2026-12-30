@@ -29,6 +29,8 @@ class DescentConfig:
     wind_shear_m_s_per_km: float = 2.0
     dt_s: float = 0.25
     gust_sigma_m_s: float = 3.0
+    gust_model: str = "white"
+    gust_tau_s: float = 5.0
     min_throttle_fraction: float = 0.30
     thrust_vector_limit_deg: float = 25.0
 
@@ -44,6 +46,10 @@ class DescentConfig:
             raise ValueError("min_throttle_fraction must be between 0 and 1")
         if not 0 <= self.thrust_vector_limit_deg < 90:
             raise ValueError("thrust_vector_limit_deg must be in [0, 90)")
+        if self.gust_model not in {"white", "ar1"}:
+            raise ValueError("gust_model must be 'white' or 'ar1'")
+        if self.gust_tau_s <= 0:
+            raise ValueError("gust_tau_s must be positive")
 
 
 def atmosphere_density(altitude_m: float) -> float:
@@ -67,15 +73,28 @@ def simulate_descent(
     v = cfg.initial_speed_m_s
     fpa = math.radians(cfg.initial_fpa_deg)
     m = cfg.dry_mass_kg + cfg.initial_propellant_kg
-    pitch_limit = math.radians(cfg.pitch_limit_deg)
+    gust = 0.0
+    gust_correlation = (
+        math.exp(-cfg.dt_s / cfg.gust_tau_s)
+        if cfg.gust_model == "ar1"
+        else 0.0
+    )
 
     rows = []
     for _ in range(int(900.0 / cfg.dt_s)):
         rho = atmosphere_density(h)
+        if cfg.gust_model == "ar1":
+            gust = (
+                gust_correlation * gust
+                + math.sqrt(max(0.0, 1.0 - gust_correlation**2))
+                * rng.normal(0.0, cfg.gust_sigma_m_s)
+            )
+        else:
+            gust = rng.normal(0.0, cfg.gust_sigma_m_s)
         wind = (
             wind_speed(h, cfg.wind_shear_m_s_per_km)
             + rng.normal(0.0, wind_sigma_m_s)
-            + rng.normal(0.0, cfg.gust_sigma_m_s)
+            + gust
         )
         relative_v = max(v - wind, 1e-6)
         q = 0.5 * rho * relative_v**2

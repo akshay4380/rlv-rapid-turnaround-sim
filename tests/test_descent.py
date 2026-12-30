@@ -35,3 +35,17 @@ def test_monte_carlo_covariance_shape():
     assert dispersion["points_m"].shape == (12, 2)
     assert dispersion["covariance"].shape == (2, 2)
     assert dispersion["ellipse_axes_m"].shape == (2,)
+
+
+def test_ar1_gust_model_is_deterministic():
+    cfg = DescentConfig(gust_model="ar1", gust_tau_s=4.0)
+    one = simulate_descent(cfg, seed=42)
+    two = simulate_descent(cfg, seed=42)
+    assert np.array_equal(one["wind_m_s"], two["wind_m_s"])
+
+
+def test_gust_model_validation():
+    with pytest.raises(ValueError, match="gust_model"):
+        DescentConfig(gust_model="invalid")
+    with pytest.raises(ValueError, match="gust_tau_s"):
+        DescentConfig(gust_tau_s=0)

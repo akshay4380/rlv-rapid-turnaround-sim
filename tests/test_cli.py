@@ -11,6 +11,19 @@ def test_cli_parser_accepts_commands():
     assert parser.parse_args(["report"]).command == "report"
 
 
+def test_cli_accepts_optional_ar1_gust_model():
+    parser = build_parser()
+    args = parser.parse_args([
+        "export-demo",
+        "--gust-model",
+        "ar1",
+        "--gust-tau",
+        "8",
+    ])
+    assert args.gust_model == "ar1"
+    assert args.gust_tau == 8
+
+
 def test_cli_simulate_generates_assets(tmp_path: Path, capsys):
     rc = main([
         "simulate",

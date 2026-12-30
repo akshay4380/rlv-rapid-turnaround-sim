@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 try:
     from .descent import DescentConfig, abort_downrange_trade, monte_carlo_landing, simulate_descent
@@ -44,8 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     if isinstance(sub, argparse.ArgumentParser):
         sub = sub.add_subparsers(dest="command", required=True)
 
-    common = sub.add_parser("simulate") if isinstance(sub, argparse._SubParsersAction) else None
-    for name in ("monte-carlo", "export-demo", "report"):
+    for name in ("simulate", "monte-carlo", "export-demo", "report"):
         if isinstance(sub, argparse._SubParsersAction):
             sub.add_parser(name)
 
@@ -57,9 +56,13 @@ def build_parser() -> argparse.ArgumentParser:
         sub.choices["simulate"].add_argument("--out", type=Path, default=Path("assets"))
         sub.choices["simulate"].add_argument("--reserve-max", type=float, default=0.10)
         sub.choices["simulate"].add_argument("--wind-shear", type=float, default=2.0)
+        sub.choices["simulate"].add_argument("--gust-model", choices=("white", "ar1"), default="white")
+        sub.choices["simulate"].add_argument("--gust-tau", type=float, default=5.0)
         sub.choices["monte-carlo"].add_argument("--runs", type=int, default=200)
         sub.choices["monte-carlo"].add_argument("--wind-sigma", type=float, default=15.0)
         sub.choices["monte-carlo"].add_argument("--out", type=Path, default=Path("assets"))
+        sub.choices["monte-carlo"].add_argument("--gust-model", choices=("white", "ar1"), default="white")
+        sub.choices["monte-carlo"].add_argument("--gust-tau", type=float, default=5.0)
         sub.choices["export-demo"].add_argument("--runs", type=int, default=200)
         sub.choices["export-demo"].add_argument("--flights", type=int, default=30)
         sub.choices["export-demo"].add_argument("--out", type=Path, default=Path("demo/data"))
@@ -67,8 +70,12 @@ def build_parser() -> argparse.ArgumentParser:
         sub.choices["export-demo"].add_argument("--reserve-fuel", type=float, default=0.05)
         sub.choices["export-demo"].add_argument("--cadence", type=int, default=24)
         sub.choices["export-demo"].add_argument("--wind-shear", type=float, default=2.0)
+        sub.choices["export-demo"].add_argument("--gust-model", choices=("white", "ar1"), default="white")
+        sub.choices["export-demo"].add_argument("--gust-tau", type=float, default=5.0)
         sub.choices["report"].add_argument("--runs", type=int, default=200)
         sub.choices["report"].add_argument("--flights", type=int, default=30)
+        sub.choices["report"].add_argument("--gust-model", choices=("white", "ar1"), default="white")
+        sub.choices["report"].add_argument("--gust-tau", type=float, default=5.0)
     return parser
 
 
@@ -86,7 +93,11 @@ def _scenario(args: argparse.Namespace) -> tuple[
     )
     return (
         vehicle,
-        DescentConfig(wind_shear_m_s_per_km=float(wind_shear)),
+        DescentConfig(
+            wind_shear_m_s_per_km=float(wind_shear),
+            gust_model=getattr(args, "gust_model", "white"),
+            gust_tau_s=float(getattr(args, "gust_tau", 5.0)),
+        ),
         TurnaroundConfig(),
         EconomicConfig(annual_flights=int(getattr(args, "cadence", 24))),
     )
@@ -142,7 +153,10 @@ def _run_scenario(args: argparse.Namespace) -> dict:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "monte-carlo":
-        cfg = DescentConfig()
+        cfg = DescentConfig(
+            gust_model=args.gust_model,
+            gust_tau_s=args.gust_tau,
+        )
         dispersion = monte_carlo_landing(
             cfg,
             runs=args.runs,
