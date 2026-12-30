@@ -1,6 +1,6 @@
 # RLV Rapid Turnaround Simulator
 
-[![Live mission theater](https://img.shields.io/badge/live-mission_theater-1f6feb)](https://akshay4380.github.io/rlv-rapid-turnaround-sim/demo/)
+[![Live mission theater](https://img.shields.io/badge/live-mission_theater-1f6feb)](https://akshay4380.github.io/rlv-rapid-turnaround-sim/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776ab)](https://www.python.org/)
 
 A reproducible, minimal-fidelity engineering trade study for a reusable
@@ -181,7 +181,7 @@ repository root to GitHub Pages. In GitHub, open **Settings > Pages**, select
 **GitHub Actions** as the source, and run or push the workflow. The mission
 theater will be available at:
 
-<https://akshay4380.github.io/rlv-rapid-turnaround-sim/demo/>
+<https://akshay4380.github.io/rlv-rapid-turnaround-sim/>
 
 ## Verification
 
