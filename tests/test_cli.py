@@ -1,0 +1,28 @@
+from pathlib import Path
+
+from src.cli import build_parser, main
+
+
+def test_cli_parser_accepts_commands():
+    parser = build_parser()
+    assert parser.parse_args(["simulate", "--seed", "42"]).command == "simulate"
+    assert parser.parse_args(["monte-carlo", "--runs", "10"]).runs == 10
+    assert parser.parse_args(["export-demo"]).command == "export-demo"
+    assert parser.parse_args(["report"]).command == "report"
+
+
+def test_cli_simulate_generates_assets(tmp_path: Path, capsys):
+    rc = main([
+        "simulate",
+        "--seed",
+        "42",
+        "--runs",
+        "12",
+        "--flights",
+        "4",
+        "--out",
+        str(tmp_path),
+    ])
+    assert rc == 0
+    assert "Mass balance" in capsys.readouterr().out
+    assert (tmp_path / "flight-envelope.png").exists()

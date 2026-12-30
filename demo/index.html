@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RLV Mission Theater</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="scanlines"></div>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">ORBITAL SYSTEMS // LIVE SCREENING MODEL</p>
+      <h1><span class="brand-mark">▲</span> RLV Mission Theater</h1>
+    </div>
+    <div class="mission-status">
+      <div class="status-dot"></div>
+      <div><span>SEQUENCE</span><strong id="sequenceStatus">AUTO</strong></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="mission-column">
+      <article class="viewport panel">
+        <canvas id="missionCanvas" aria-label="Animated reusable launch vehicle mission"></canvas>
+        <div class="viewport-hud">
+          <div class="hud-block">
+            <span>MISSION ELAPSED</span>
+            <strong id="missionClock">T+ 00:00</strong>
+          </div>
+          <div class="hud-block phase-block">
+            <span>FLIGHT PHASE</span>
+            <strong id="flightPhase">PAD HOLD</strong>
+          </div>
+        </div>
+        <div class="stage-callout" id="stageCallout">
+          <span>VEHICLE STATE</span>
+          <strong id="vehicleState">All systems nominal</strong>
+        </div>
+      </article>
+
+      <article class="timeline panel">
+        <div class="timeline-track" id="timelineTrack">
+          <div class="timeline-progress" id="timelineProgress"></div>
+          <button class="phase active" data-start="0" data-phase="Pad hold"><i></i><span>PAD HOLD</span></button>
+          <button class="phase" data-start="9" data-phase="Ascent"><i></i><span>ASCENT</span></button>
+          <button class="phase" data-start="21" data-phase="Max dynamic pressure"><i></i><span>MAX-Q</span></button>
+          <button class="phase" data-start="29" data-phase="Stage separation"><i></i><span>MECO / SEPARATION</span></button>
+          <button class="phase" data-start="39" data-phase="Upper stage"><i></i><span>UPPER STAGE</span></button>
+          <button class="phase" data-start="50" data-phase="Satellite deployment"><i></i><span>DEPLOY</span></button>
+          <button class="phase" data-start="64" data-phase="Reentry"><i></i><span>ENTRY</span></button>
+          <button class="phase" data-start="78" data-phase="Powered landing"><i></i><span>LANDING</span></button>
+        </div>
+      </article>
+    </section>
+
+    <aside class="telemetry-column">
+      <section class="panel controls">
+        <div class="panel-heading">
+          <h2>Mission Controls</h2>
+          <span id="playState">PLAYING</span>
+        </div>
+        <div class="transport">
+          <button id="playPause" aria-label="Pause animation">Ⅱ</button>
+          <button id="restart" aria-label="Restart animation">↺</button>
+          <label class="speed-label">SPEED
+            <select id="speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+        </div>
+        <label>Wind shear <output id="windOut">2.0 m/s/km</output>
+          <input id="wind" type="range" min="0" max="8" step="0.5" value="2">
+        </label>
+        <label>Annual cadence <output id="cadenceOut">24 flights</output>
+          <input id="cadence" type="range" min="12" max="60" step="6" value="24">
+        </label>
+        <label>Reserve fuel <output id="reserveOut">5%</output>
+          <input id="reserve" type="range" min="0" max="15" step="1" value="5">
+        </label>
+      </section>
+
+      <section class="telemetry-grid">
+        <article class="panel telemetry-card">
+          <span>ALTITUDE</span><strong id="altitudeMetric">0.0 km</strong><em id="altitudeDelta">PAD</em>
+        </article>
+        <article class="panel telemetry-card">
+          <span>VELOCITY</span><strong id="velocityMetric">0 m/s</strong><em id="machMetric">M 0.00</em>
+        </article>
+        <article class="panel telemetry-card">
+          <span>DYNAMIC PRESSURE</span><strong id="qMetric">--</strong><em id="qPhase">BUILDING</em>
+        </article>
+        <article class="panel telemetry-card">
+          <span>TPS HEAT RATE</span><strong id="heatMetric">--</strong><em id="heatPhase">COLD</em>
+        </article>
+      </section>
+
+      <section class="panel detail-panel">
+        <div class="panel-heading"><h2>Live Vehicle Systems</h2><span>EXTERNAL</span></div>
+        <div class="system-row"><span>PROPULSION</span><div class="system-track"><i id="propulsionBar"></i></div><strong id="propulsionValue">READY</strong></div>
+        <div class="system-row"><span>GUIDANCE</span><div class="system-track"><i id="guidanceBar"></i></div><strong id="guidanceValue">NOMINAL</strong></div>
+        <div class="system-row"><span>TVC</span><div class="system-track"><i id="tvcBar"></i></div><strong id="tvcValue">ENABLED</strong></div>
+        <div class="system-row"><span>TPS</span><div class="system-track"><i id="tpsBar"></i></div><strong id="tpsValue">0%</strong></div>
+      </section>
+
+      <section class="panel detail-panel economics">
+        <div class="panel-heading"><h2>Rapid Reuse</h2><span>TRADE STUDY</span></div>
+        <div class="economics-row"><span>Turnaround</span><strong id="turnMetric">--</strong></div>
+        <div class="economics-row"><span>Cost / kg to LEO</span><strong id="costMetric">--</strong></div>
+        <div class="economics-row"><span>Catch accuracy</span><strong id="catchMetric">--</strong></div>
+      </section>
+    </aside>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
